@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- BLOQUE DE BIENVENIDA -->
+<div class="card border-0 bg-primary text-white shadow-sm mb-4">
+    <div class="card-body p-4 d-flex align-items-center justify-content-between">
+        <div>
+            {% if user.is_authenticated %}
+                <h4 class="card-title mb-1">¡Hola de nuevo, {{ user.username }}! 👋</h4>
+                <p class="card-text mb-0 text-white-50">Estás a un paso de completar tu pedido. Revisa los detalles a continuación.</p>
+            {% else %}
+                <h4 class="card-title mb-1">¡Te damos la bienvenida a nuestra sección de compra! 🛒</h4>
+                <p class="card-text mb-0 text-white-50">Para poder registrar tu orden de forma segura, recuerda que debes iniciar sesión.</p>
+            {% endif %}
+        </div>
+        <div class="fs-1 d-none d-sm-block px-3">
+            📦
+        </div>
+    </div>
+</div>
+
+<h2 class="mb-4">Tu Carrito de Compras</h2>
+
+<!-- VERIFICACIÓN DEL CARRITO -->
+{% if carrito %}
+    <div class="card shadow-sm mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-center">Precio</th>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in carrito %}
+                        <tr>
+                            <td>
+                                <strong>{{ item.producto.nombre }}</strong>
+                            </td>
+                            <td class="text-center">${{ item.producto.precio }}</td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border px-3 py-2 fs-6">{{ item.cantidad }}</span>
+                            </td>
+                            <td class="text-end fw-bold">${{ item.subtotal }}</td>
+                        </tr>
+                    {% endfor %}
+                    <tr class="table-light fs-5">
+                        <td colspan="3" class="text-end fw-bold">Total a Pagar:</td>
+                        <td class="text-end fw-bold text-success">${{ total }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <a href="{% url 'catalogo' %}" class="btn btn-outline-secondary">
+            ⬅ Seguir Comprando
+        </a>
+        
+        {% if user.is_authenticated %}
+            <a href="{% url 'confirmar_compra' %}" class="btn btn-success btn-lg px-4">
+                ✅ Confirmar y Registrar Compra
+            </a>
+        {% else %}
+            <div class="text-end">
+                <p class="text-danger small mb-1">Debes iniciar sesión para finalizar la compra.</p>
+                <a href="{% url 'login' %}?next={% url 'ver_carrito' %}" class="btn btn-warning">
+                    🔑 Iniciar Sesión para Comprar
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+{% else %}
+    <!-- MENSAJE SI EL CARRITO ESTÁ VACÍO -->
+    <div class="text-center py-5 shadow-sm bg-white rounded">
+        <p class="fs-4 text-muted mb-4">Tu carrito está completamente vacío.</p>
+        <a href="{% url 'catalogo' %}" class="btn btn-primary btn-lg">Ir al Catálogo de Productos</a>
+    </div>
+{% endif %}
+{% endblock %}
